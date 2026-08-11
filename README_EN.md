@@ -118,6 +118,6 @@ The most valuable contribution is not adding content — it is **telling me wher
 
 ## License
 
-[MIT](./LICENSE). This repository contains original technical analysis only and does not redistribute Claude Code source; short excerpts quoted inside chapters are used for commentary and remain the property of their owners.
+[MIT](./LICENSE), covering the original material here: the 13 chapters, the illustrations, the site configuration, and `scripts/`.
 
-Claude and Claude Code are trademarks of Anthropic PBC. This project is not affiliated with or endorsed by Anthropic.
+This repository does not redistribute Claude Code source. Quoted excerpts, trademarks, and the accuracy disclaimer are covered in [NOTICE.md](./NOTICE.md).

@@ -93,6 +93,6 @@ Sourcemap 是前端构建工具生成的调试辅助文件，记录了编译后�
 
 ## License
 
-[MIT](https://github.com/anneheartrecord/claude-code-docs/blob/main/LICENSE)。本仓库只包含原创技术分析文档，不再分发 Claude Code 源码本身。
+[MIT](https://github.com/anneheartrecord/claude-code-docs/blob/main/LICENSE)，覆盖本仓库的原创内容。
 
-Claude 与 Claude Code 是 Anthropic PBC 的商标，本项目与 Anthropic 无从属或背书关系。
+本仓库不再分发 Claude Code 源码本身；引用片段、商标归属与准确性声明见 [NOTICE.md](https://github.com/anneheartrecord/claude-code-docs/blob/main/NOTICE.md)。

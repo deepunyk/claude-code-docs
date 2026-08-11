@@ -119,6 +119,6 @@ bun run dev --version
 
 ## License
 
-[MIT](./LICENSE)。本仓库只包含原创的技术分析文档，不再分发 Claude Code 源码本身；章节中引用的少量代码片段用于评述与分析，版权归原作者所有。
+[MIT](./LICENSE)，覆盖本仓库的原创内容：13 篇分析、插图、站点配置与 `scripts/`。
 
-Claude 与 Claude Code 是 Anthropic PBC 的商标，本项目与 Anthropic 无从属或背书关系。
+本仓库不再分发 Claude Code 源码本身；引用的代码片段、商标归属与准确性声明见 [NOTICE.md](./NOTICE.md)。
