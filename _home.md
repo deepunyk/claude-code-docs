@@ -1,4 +1,4 @@
-[English](./README_EN.md)
+[English](/README_EN.md)
 
 
 ![License](https://img.shields.io/badge/license-MIT-green)
@@ -36,29 +36,29 @@ Sourcemap 是前端构建工具生成的调试辅助文件，记录了编译后�
 
 | 文档 | 内容 |
 |------|------|
-| [01-架构总览](./docs/01-架构总览.md) | 整体架构、技术栈、核心文件、一次请求的完整旅程 |
-| [02-源码泄露的价值之争](./docs/02-源码泄露的价值之争.md) | 产物 vs Harness 能力，两派观点分析，代码是快照能力是动态的 |
+| [01-架构总览](/docs/01-架构总览.md) | 整体架构、技术栈、核心文件、一次请求的完整旅程 |
+| [02-源码泄露的价值之争](/docs/02-源码泄露的价值之争.md) | 产物 vs Harness 能力，两派观点分析，代码是快照能力是动态的 |
 
 ### 核心模块篇
 
 | 文档 | 内容 |
 |------|------|
-| [03-Agent 循环](./docs/03-Agent循环.md) | 六阶段 ReAct 循环、AsyncGenerator 设计、状态管理、思维链保留 |
-| [04-上下文工程](./docs/04-上下文工程.md) | System Prompt 构建、CLAUDE.md 加载、分层优先级、预取缓存、Prompt Cache 优化 |
-| [05-消息压缩系统](./docs/05-消息压缩系统.md) | 三层压缩：微压缩、Session Memory、Full Compact，熔断器、递归保护 |
-| [06-权限系统](./docs/06-权限系统.md) | 三模式权限、YOLO 分类器、42 条拦截规则、文件沙箱、Dangerous Rule Stripping |
-| [07-记忆管理](./docs/07-记忆管理.md) | 五层记忆加载、@include 指令、MEMORY.md 管理、Session Memory |
-| [08-工具与 Skill 系统](./docs/08-工具与Skill系统.md) | 40+ 工具注册、执行流水线、Pre/Post Hook、Skill fork 机制 |
-| [09-MCP 集成](./docs/09-MCP集成.md) | 六种传输协议、OAuth、七种配置作用域 |
+| [03-Agent 循环](/docs/03-Agent循环.md) | 六阶段 ReAct 循环、AsyncGenerator 设计、状态管理、思维链保留 |
+| [04-上下文工程](/docs/04-上下文工程.md) | System Prompt 构建、CLAUDE.md 加载、分层优先级、预取缓存、Prompt Cache 优化 |
+| [05-消息压缩系统](/docs/05-消息压缩系统.md) | 三层压缩：微压缩、Session Memory、Full Compact，熔断器、递归保护 |
+| [06-权限系统](/docs/06-权限系统.md) | 三模式权限、YOLO 分类器、42 条拦截规则、文件沙箱、Dangerous Rule Stripping |
+| [07-记忆管理](/docs/07-记忆管理.md) | 五层记忆加载、@include 指令、MEMORY.md 管理、Session Memory |
+| [08-工具与 Skill 系统](/docs/08-工具与Skill系统.md) | 40+ 工具注册、执行流水线、Pre/Post Hook、Skill fork 机制 |
+| [09-MCP 集成](/docs/09-MCP集成.md) | 六种传输协议、OAuth、七种配置作用域 |
 
 ### 前瞻篇
 
 | 文档 | 内容 |
 |------|------|
-| [10-未来功能蓝图](./docs/10-未来功能蓝图.md) | 82 个 feature flag 解析、Kairos 自主模式、Context Collapse、语音模式 |
-| [11-AI Coding 时代的 Code Review](./docs/11-AI-Coding时代的Code-Review.md) | 个人/团队/CICD 三层 Review 范式、Review Agent 设想 |
-| [12-从权限系统学 Agent 安全设计](./docs/12-从Claude%20Code权限系统学Agent安全设计.md) | 三层防御体系拆解、L0-L4 安全成熟度模型、落地建议 |
-| [13-啃完源码之后的一些发现](./docs/13-啃完源码之后的一些发现.md) | AI 工程化短板、生产事故、Claude 封号机制分析 |
+| [10-未来功能蓝图](/docs/10-未来功能蓝图.md) | 82 个 feature flag 解析、Kairos 自主模式、Context Collapse、语音模式 |
+| [11-AI Coding 时代的 Code Review](/docs/11-AI-Coding时代的Code-Review.md) | 个人/团队/CICD 三层 Review 范式、Review Agent 设想 |
+| [12-从权限系统学 Agent 安全设计](/docs/12-从Claude%20Code权限系统学Agent安全设计.md) | 三层防御体系拆解、L0-L4 安全成熟度模型、落地建议 |
+| [13-啃完源码之后的一些发现](/docs/13-啃完源码之后的一些发现.md) | AI 工程化短板、生产事故、Claude 封号机制分析 |
 
 
 ## 关键数据
@@ -74,8 +74,25 @@ Sourcemap 是前端构建工具生成的调试辅助文件，记录了编译后�
 | 消息压缩阈值 | 上下文窗口 - 13,000 token |
 | npm 依赖 | 583 个包 |
 
+## 版本覆盖范围
+
+源码解读一定会过时，所以这里把「分析基于哪个快照」写清楚。
+
+| 项 | 值 |
+|---|---|
+| 源码快照 | 2026-03-31 的 sourcemap 还原产物 |
+| 该构建自报版本 | `2.1.888` |
+| 章节内容最近复核 | 2026-04-24（v1.0.0） |
+| 仓库最近维护 | 2026-08-11（v1.1.0） |
+
+上游改动导致某章描述失效，欢迎开 [版本漂移 issue](https://github.com/anneheartrecord/claude-code-docs/issues/new?template=version-drift.yml)。
+
+## 参与贡献
+
+最有价值的贡献不是加内容，是**指出哪里写错了**。事实纠错优先级最高，issue 7 天内首次回应，详见 [贡献指南](https://github.com/anneheartrecord/claude-code-docs/blob/main/CONTRIBUTING.md)。
+
 ## License
 
-本仓库为技术分析文档，不包含 Claude Code 源码本身。分析内容基于公开可获取的 sourcemap 还原代码。
+[MIT](https://github.com/anneheartrecord/claude-code-docs/blob/main/LICENSE)。本仓库只包含原创技术分析文档，不再分发 Claude Code 源码本身。
 
-MIT
+Claude 与 Claude Code 是 Anthropic PBC 的商标，本项目与 Anthropic 无从属或背书关系。

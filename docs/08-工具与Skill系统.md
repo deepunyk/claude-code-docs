@@ -1,4 +1,4 @@
-[English](docs/08-Tools-and-Skills.md)
+[English](08-Tools-and-Skills.md)
 
 # 08 工具与 Skill 系统
 
@@ -235,4 +235,4 @@ Skill 系统设计了多层容量限制，防止 Skill 数量失控导致性能�
 
 Claude Code 在工具系统的完备性上明显领先。但也要看到，工具越多，模型选错工具的概率也越高。Anthropic 通过精心设计的工具描述和 system prompt 中的使用指南来缓解这个问题，但这依然是一个持续优化的方向。
 
-下一篇：[09-MCP 集成](docs/09-MCP集成.md)
+下一篇：[09-MCP 集成](09-MCP集成.md)
