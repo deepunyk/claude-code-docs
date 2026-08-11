@@ -2,11 +2,12 @@
 
 # Claude Code Source Anatomy
 
-![License](https://img.shields.io/badge/license-MIT-green)
+[![License](https://img.shields.io/github/license/anneheartrecord/claude-code-docs?color=green)](./LICENSE)
+[![docs-check](https://github.com/anneheartrecord/claude-code-docs/actions/workflows/docs-check.yml/badge.svg)](https://github.com/anneheartrecord/claude-code-docs/actions/workflows/docs-check.yml)
 ![Docs](https://img.shields.io/badge/docs-13%20articles-blue)
 ![Language](https://img.shields.io/badge/language-中文%20%7C%20English-orange)
 ![Lines](https://img.shields.io/badge/analyzed-515K%20lines-red)
-![AI](https://img.shields.io/badge/AI%20Powered-Claude%20Code-purple)
+[![PRs Welcome](https://img.shields.io/badge/PRs-welcome-brightgreen)](./CONTRIBUTING_EN.md)
 
 > 📖 **Read Online:** https://anneheartrecord.github.io/claude-code-docs/
 
@@ -94,8 +95,29 @@ bun run dev --version
 | Compaction Threshold | Context window - 13,000 tokens |
 | Dependencies | 583 packages |
 
+## Version coverage
+
+A source teardown goes stale. Rather than leave readers guessing, here is exactly which snapshot the analysis was verified against.
+
+| Item | Value |
+|---|---|
+| Source snapshot | sourcemap reconstruction dated 2026-03-31 |
+| Version that build self-reported | `2.1.888` |
+| Chapter content last re-verified | 2026-04-24 (v1.0.0) |
+| Repository last maintained | 2026-08-11 (v1.1.0 — links and tooling; no chapter conclusions changed) |
+
+If an upstream change has invalidated something a chapter says, please open a [version drift issue](https://github.com/anneheartrecord/claude-code-docs/issues/new?template=version-drift.yml). It is the most welcome issue type here.
+
+## Contributing
+
+The most valuable contribution is not adding content — it is **telling me where I got it wrong**. Factual corrections are the top priority, and issues get a first response within 7 days.
+
+- Corrections and proposals: see the [contributing guide](./CONTRIBUTING_EN.md) (corrections must carry evidence)
+- Change history: see [CHANGELOG.md](./CHANGELOG.md)
+- Local checks: `python3 scripts/check_links.py && python3 scripts/check_bilingual.py`
+
 ## License
 
-This repository contains technical analysis documentation only, not Claude Code source code itself. Analysis is based on publicly accessible sourcemap-reconstructed code.
+[MIT](./LICENSE). This repository contains original technical analysis only and does not redistribute Claude Code source; short excerpts quoted inside chapters are used for commentary and remain the property of their owners.
 
-MIT
+Claude and Claude Code are trademarks of Anthropic PBC. This project is not affiliated with or endorsed by Anthropic.

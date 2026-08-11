@@ -2,11 +2,12 @@
 
 # Claude Code 源码解剖
 
-![License](https://img.shields.io/badge/license-MIT-green)
+[![License](https://img.shields.io/github/license/anneheartrecord/claude-code-docs?color=green)](./LICENSE)
+[![docs-check](https://github.com/anneheartrecord/claude-code-docs/actions/workflows/docs-check.yml/badge.svg)](https://github.com/anneheartrecord/claude-code-docs/actions/workflows/docs-check.yml)
 ![Docs](https://img.shields.io/badge/docs-13%20articles-blue)
 ![Language](https://img.shields.io/badge/language-中文%20%7C%20English-orange)
 ![Lines](https://img.shields.io/badge/analyzed-515K%20lines-red)
-![AI](https://img.shields.io/badge/AI%20Powered-Claude%20Code-purple)
+[![PRs Welcome](https://img.shields.io/badge/PRs-welcome-brightgreen)](./CONTRIBUTING.md)
 
 > 📖 **在线阅读：** https://anneheartrecord.github.io/claude-code-docs/
 
@@ -19,6 +20,8 @@ Sourcemap 是前端构建工具生成的调试辅助文件，记录了编译后�
 **需要明确的是：泄露的只是客户端侧的代码。** Claude Code 是典型的客户端-服务端(Client-Server)分离架构。客户端跑在你的终端里，负责用户交互、工具执行、权限管理、上下文组装。服务端是 Anthropic 的 API，负责模型推理，模型本身和服务端逻辑没有泄露。
 
 但客户端的这部分代码已经足够有价值了。因为 Agent 产品的核心竞争力不只在模型调用侧，也在于**怎么通过设计 Agent 将模型的能力安全、高效、稳定地释放出来**。
+
+有意思的是，从 git 历史看，这份代码本身很可能就是 AI 写的：20 个 commit 全部来自同一个账号 claude-code-best，其中三个带着 `Co-Authored-By: Claude Opus 4.6`。51.5 万行代码一次编译零报错。**AI 把功能写得挑不出毛病，却栽在一个基础的发布配置细节上。**
 
 ## 这个仓库做了什么
 
@@ -63,6 +66,23 @@ Sourcemap 是前端构建工具生成的调试辅助文件，记录了编译后�
 | [13-啃完源码之后的一些发现](./docs/13-啃完源码之后的一些发现.md) | AI 工程化短板、生产事故、Claude 封号机制分析 |
 
 
+## 上手复现
+
+被还原出来的源码仓库可以直接跑：
+
+```bash
+git clone https://github.com/anthropics/claude-code.git
+cd claude-code
+
+bun install
+bun run build
+# ✓ Bundled 5344 modules in 554ms
+#   cli.js  25.89 MB
+
+bun run dev --version
+# 2.1.888 (Claude Code)
+```
+
 ## 关键数据
 
 | 指标 | 数据 |
@@ -76,8 +96,29 @@ Sourcemap 是前端构建工具生成的调试辅助文件，记录了编译后�
 | 消息压缩阈值 | 上下文窗口 - 13,000 token |
 | npm 依赖 | 583 个包 |
 
+## 版本覆盖范围
+
+源码解读一定会过时，所以这里把「分析基于哪个快照」写清楚，而不是让读者去猜。
+
+| 项 | 值 |
+|---|---|
+| 源码快照 | 2026-03-31 的 sourcemap 还原产物 |
+| 该构建自报版本 | `2.1.888` |
+| 章节内容最近复核 | 2026-04-24（v1.0.0） |
+| 仓库最近维护 | 2026-08-11（v1.1.0，链接与工具链，未改章节结论） |
+
+上游改动导致某章描述失效，请开 [版本漂移 issue](https://github.com/anneheartrecord/claude-code-docs/issues/new?template=version-drift.yml)。这是本仓库最欢迎的一类 issue。
+
+## 参与贡献
+
+最有价值的贡献不是加内容，是**指出哪里写错了**。事实纠错优先级最高，issue 7 天内首次回应。
+
+- 纠错与提议：见 [贡献指南](./CONTRIBUTING.md)（事实纠错必须带证据）
+- 变更记录：见 [CHANGELOG.md](./CHANGELOG.md)
+- 本地自检：`python3 scripts/check_links.py && python3 scripts/check_bilingual.py`
+
 ## License
 
-本仓库为技术分析文档，不包含 Claude Code 源码本身。分析内容基于公开可获取的 sourcemap 还原代码。
+[MIT](./LICENSE)。本仓库只包含原创的技术分析文档，不再分发 Claude Code 源码本身；章节中引用的少量代码片段用于评述与分析，版权归原作者所有。
 
-MIT
+Claude 与 Claude Code 是 Anthropic PBC 的商标，本项目与 Anthropic 无从属或背书关系。
