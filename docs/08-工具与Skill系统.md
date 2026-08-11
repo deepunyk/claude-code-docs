@@ -11,7 +11,7 @@
 ![40+工具全景图](../imgs/08-tools-panorama.png)
 
 
-Claude Code 内置注册了超过 40 个工具。这个数量在行业中属于第一梯队。作为对比，GitHub Copilot Agent 大约有 10 个工具，Cursor 有 15 个左右，而开源的 Aider 只有文件编辑和命令执行两大类。
+40+ 是 3 月源码快照中的保守下限，不是当前注册表的总数。当前 2.1.x 版本还提供定时任务、LSP、PowerShell、后台监控、worktree、工作流和跨 session 消息等工具，具体可用性取决于模型、套餐和运行环境。
 
 **工具数量多意味着什么？** 意味着 Agent 可以做更精细的操作选择。举个例子，很多 Agent 只有一个通用的"执行命令"工具，搜索文件需要通过 `find` 命令，搜索内容需要通过 `grep` 命令。而 Claude Code 把这些拆成了独立的 **GlobTool** 和 **GrepTool**，每个工具都有精心设计的参数和返回格式。这样做的好处是模型更容易选对工具，出错率更低，速度也更快。
 
@@ -65,10 +65,9 @@ API 返回 tool_use blocks
 └────────┬─────────┘
          ↓
 ┌──────────────────┐
-│  权限检查         │  三种权限模式：
-│                   │    default → 按内置规则判断
-│                   │    auto → 自动放行受信工具
-│                   │    plan → 只允许只读操作
+│  权限检查         │  六种权限模式：
+│                   │    manual（公开文档：default）、acceptEdits、plan
+│                   │    auto、dontAsk、bypassPermissions
 │                   │
 │                   │  检查流程：
 │                   │    1. 硬编码危险模式 → 直接拒绝
@@ -152,7 +151,7 @@ allowed-tools:    # 可选，限定这个 Skill 可以使用哪些工具
 
 ### Skill 的执行：子 Agent 隔离
 
-调用 Skill 时，Claude Code 不是在主 Agent 循环中直接执行，而是 **fork 出一个独立的子 Agent**。这个设计和操作系统中的进程隔离思路一致。
+调用 Skill 时，Claude Code 通过 Skill 工具运行它。Skill 可以在主对话中执行，也可以通过 `context: fork` 请求一个隔离的后台子 Agent；3 月源码快照中“总是 fork”的描述属于历史状态。
 
 ```
 用户输入 /my-skill 或 Agent 自主选择

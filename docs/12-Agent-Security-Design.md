@@ -8,7 +8,7 @@ When most teams build Agents, their priority list looks like this: first, get th
 
 The Claude Code source code leak gave us a rare opportunity to see just how much a top-tier Agent company invests in security.
 
-The answer: **6,300 lines of code, 25 files, the heaviest single module in the entire codebase.** Heavier than the Agent loop, heavier than message compression, heavier than MCP integration.
+The March source snapshot contained **6,300 lines of code across 25 files**, making permission handling its heaviest single module. The current private implementation cannot be verified against that count.
 
 Anthropic voted with lines of code: **Constraining what an Agent must not do is more important than enabling what an Agent can do.**
 
@@ -26,9 +26,9 @@ This means Agent security can't be guaranteed by code review alone. **You must i
 
 Claude Code's approach was to build a three-layer defense system.
 
-## 2️⃣ First Line of Defense: 42 Hardcoded Rules
+## 2️⃣ First Line of Defense: 42 Rules in the March Snapshot
 
-The code has 42 hardcoded auto-deny bash patterns. Regardless of user configuration or permission mode, the Agent can never execute these commands.
+The source snapshot listed 42 hardcoded auto-deny Bash patterns. That exact count and its behavior are historical claims, not a current public implementation contract. Current public documentation describes a tiered deny, ask, and allow permission system.
 
 **Cross-platform code execution — 16 rules:**
 
@@ -78,21 +78,24 @@ Output: {
 
 **Using AI to constrain AI.** The model's understanding of bash semantics far surpasses any regex matching. It can understand the combined semantics of commands, the final effect of pipe chains, and the implicit meaning of arguments.
 
-Of course, this layer has costs. Every tool call requires an additional API request. So Claude Code only enables the classifier in auto mode, and requires Opus 4.6 or above — lower-end models don't have sufficient judgment accuracy.
+Of course, this layer has costs. Every tool call can require an additional API request. The availability and behavior of automatic classification depend on the current account and model rather than a documented Opus 4.6 minimum.
 
 ## 4️⃣ Third Line of Defense: Manual User Confirmation
 
 The most traditional and most reliable layer. When the Agent wants to execute a tool, a prompt pops up showing the tool name, parameters, and scope of impact. The user clicks Allow or Deny.
 
-Claude Code offers three permission modes for users to choose from:
+Claude Code currently exposes six permission mode values. `manual` is the CLI value for the user-facing Manual mode; public documentation labels that mode `default`:
 
 | Mode | Best For | How It Works |
 |------|----------|--------------|
-| **default** | Beginners, sensitive operations | Every tool call requires confirmation |
-| **auto** | Daily development, experienced users | ML classifier auto-judges; only uncertain calls prompt |
-| **plan** | Long-running tasks | Model outputs a full plan with confidence per step; only low-confidence steps require confirmation |
+| **manual (public docs: default)** | Sensitive operations | Read-only work can proceed; other actions follow permission rules and may prompt |
+| **acceptEdits** | Editing workflows | Automatically accepts file edits while retaining other checks |
+| **plan** | Planning and review | Explores and plans without making changes until approval |
+| **auto** | Automatic operation | Uses automatic checks where available |
+| **dontAsk** | Pre-approved workflows | Does not prompt, and denies actions without an allow rule |
+| **bypassPermissions** | Trusted isolated environments | Skips permission prompts |
 
-The three modes cover the full spectrum from maximum safety to maximum efficiency. Users can flexibly switch based on the risk level of their current task.
+These six modes cover different levels of confirmation and automation. Users can switch modes based on the risk level of the current task.
 
 ## 5️⃣ An Easily Overlooked Design: Dangerous Rule Stripping
 

@@ -27,9 +27,9 @@ Sourcemap 是前端构建工具生成的调试辅助文件，记录了编译后�
 
 我用 Claude Code 对这份源码做了系统化的技术分析，逐模块拆解，写了 13 篇技术文档，中英双语。
 
-从架构设计到 Agent 循环的六阶段实现，从三层消息压缩体系到权限校验系统，从五层记忆加载到工具的执行流水线。
+从架构设计到 Agent 循环的六阶段实现，从三层消息压缩体系到权限校验系统，从四种指令作用域与自动记忆到工具的执行流水线。
 
-同时从 82 个 feature flag 里挖出了 Anthropic 还没发布的未来功能蓝图：Kairos 自主运行模式、Context Collapse 上下文折叠、Voice Mode 语音交互。
+同时从 2026 年 3 月快照的 82 个 feature flag 里挖出了 Anthropic 当时探索的未来功能蓝图：Kairos 自主运行模式、Context Collapse 上下文折叠、Voice Mode 语音交互。
 
 最后几篇是我自己的思考：这份代码到底值不值钱、AI Coding 时代工程师怎么做 Code Review、以及从源码里能看到 Claude 封号机制的哪些线索。
 
@@ -51,16 +51,16 @@ Sourcemap 是前端构建工具生成的调试辅助文件，记录了编译后�
 | [03-Agent 循环](./docs/03-Agent循环.md) | 六阶段 ReAct 循环、AsyncGenerator 设计、状态管理、思维链保留 |
 | [04-上下文工程](./docs/04-上下文工程.md) | System Prompt 构建、CLAUDE.md 加载、分层优先级、预取缓存、Prompt Cache 优化 |
 | [05-消息压缩系统](./docs/05-消息压缩系统.md) | 三层压缩：微压缩、Session Memory、Full Compact，熔断器、递归保护 |
-| [06-权限系统](./docs/06-权限系统.md) | 三模式权限、YOLO 分类器、42 条拦截规则、文件沙箱、Dangerous Rule Stripping |
-| [07-记忆管理](./docs/07-记忆管理.md) | 五层记忆加载、@include 指令、MEMORY.md 管理、Session Memory |
+| [06-权限系统](./docs/06-权限系统.md) | 六种权限模式、YOLO 分类器、历史快照中的 42 条规则、文件沙箱、Dangerous Rule Stripping |
+| [07-记忆管理](./docs/07-记忆管理.md) | 四种指令作用域、自动记忆、@include 指令、MEMORY.md 管理、Session Memory |
 | [08-工具与 Skill 系统](./docs/08-工具与Skill系统.md) | 40+ 工具注册、执行流水线、Pre/Post Hook、Skill fork 机制 |
-| [09-MCP 集成](./docs/09-MCP集成.md) | 六种传输协议、OAuth、七种配置作用域 |
+| [09-MCP 集成](./docs/09-MCP集成.md) | 四种传输类型（CLI 支持三种）、OAuth、三种安装作用域 |
 
 ### 前瞻篇
 
 | 文档 | 内容 |
 |------|------|
-| [10-未来功能蓝图](./docs/10-未来功能蓝图.md) | 82 个 feature flag 解析、Kairos 自主模式、Context Collapse、语音模式 |
+| [10-未来功能蓝图](./docs/10-未来功能蓝图.md) | 历史快照中的 82 个 feature flag、Kairos 自主模式、Context Collapse、已发布的语音模式 |
 | [11-AI Coding 时代的 Code Review](./docs/11-AI-Coding时代的Code-Review.md) | 个人/团队/CICD 三层 Review 范式、Review Agent 设想 |
 | [12-从权限系统学 Agent 安全设计](./docs/12-从Claude%20Code权限系统学Agent安全设计.md) | 三层防御体系拆解、L0-L4 安全成熟度模型、落地建议 |
 | [13-啃完源码之后的一些发现](./docs/13-啃完源码之后的一些发现.md) | AI 工程化短板、生产事故、Claude 封号机制分析 |
@@ -104,8 +104,26 @@ bun run dev --version
 |---|---|
 | 源码快照 | 2026-03-31 的 sourcemap 还原产物 |
 | 该构建自报版本 | `2.1.888` |
-| 章节内容最近复核 | 2026-04-24（v1.0.0） |
+| 章节内容最近复核 | 2026-08-11（Claude Code `2.1.227`，上游提交 `54cc51a`） |
 | 仓库最近维护 | 2026-08-11（v1.1.0，链接与工具链，未改章节结论） |
+
+这次复核以 npm 发布的 Claude Code `2.1.227` 和 Anthropic 的公开仓库提交 `54cc51a` 为基线。章节中关于 2026-03-31 sourcemap 的源码路径、行数和 feature flag 数量仍然是历史快照，不代表当前内部实现。
+
+| 章节 | 复核结果 |
+|---|---|
+| 01 架构总览 | 历史源码快照保留；当前版本差异见 04、05、06、07、09、10 |
+| 02 价值之争 | 分析性内容，无需版本修正 |
+| 03 Agent 循环 | 核心循环分析保留为快照内容 |
+| 04 上下文工程 | 更新当前模型上下文和记忆说明 |
+| 05 消息压缩系统 | 更新当前可配置的自动压缩窗口 |
+| 06 权限系统 | 更新当前六种权限模式；42 条规则标注为快照数据 |
+| 07 记忆管理 | 更新自动记忆已在当前版本启用 |
+| 08 工具与 Skill 系统 | 保留 40+ 这一保守下限，补充当前工具变化说明 |
+| 09 MCP 集成 | 更新当前公开的传输类型和配置范围 |
+| 10 未来功能蓝图 | 标出自动记忆、语音和 1M 上下文已落地 |
+| 11 AI Coding 时代的 Code Review | 分析性内容，无需版本修正 |
+| 12 Agent 安全设计 | 同步第 06 章的当前权限模式说明 |
+| 13 源码发现 | 将 feature flag、依赖数和自动记忆预测标注为快照或已落地 |
 
 上游改动导致某章描述失效，请开 [版本漂移 issue](https://github.com/anneheartrecord/claude-code-docs/issues/new?template=version-drift.yml)。这是本仓库最欢迎的一类 issue。
 

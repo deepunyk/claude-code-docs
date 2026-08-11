@@ -29,7 +29,7 @@ Ironically, based on git history, this code was most likely written by AI itself
 
 I used Claude Code to systematically analyze this source, module by module, producing 13 technical documents in both Chinese and English.
 
-From architecture design to the six-phase Agent loop implementation, from the three-tier message compaction system to the 6,300-line permission system, from five-layer memory loading to the 40+ tool execution pipeline. I also extracted Anthropic's unreleased feature roadmap from 82 feature flags: Kairos autonomous mode, Context Collapse, Voice Mode.
+From architecture design to the six-phase Agent loop implementation, from the three-tier message compaction system to the 6,300-line permission system, from four instruction scopes and auto memory to the 40+ tool execution pipeline. I also extracted Anthropic's explored feature directions from the 82 feature flags in the March 2026 snapshot: Kairos autonomous mode, Context Collapse, and Voice Mode.
 
 The final documents include my own analysis: whether this code is truly valuable, how engineers should do Code Review in the AI Coding era, and what clues the source reveals about Claude's account ban mechanism.
 
@@ -51,16 +51,16 @@ The final documents include my own analysis: whether this code is truly valuable
 | [03-Agent Loop](./docs/03-Agent-Loop.md) | Six-phase ReAct loop, AsyncGenerator design, state management, thinking chain preservation |
 | [04-Context Engineering](./docs/04-Context-Engineering.md) | System prompt construction, CLAUDE.md loading, layered priorities, prefetch caching, prompt cache optimization |
 | [05-Compaction System](./docs/05-Compaction-System.md) | Three-tier compaction: microcompact, session memory, full compact, circuit breaker, recursion guard |
-| [06-Permission System](./docs/06-Permission-System.md) | Three-mode permissions, YOLO classifier, 42 interception rules, filesystem sandbox, dangerous rule stripping |
-| [07-Memory System](./docs/07-Memory-System.md) | Five-layer memory loading, @include directives, MEMORY.md management, session memory |
+| [06-Permission System](./docs/06-Permission-System.md) | Six permission modes, YOLO classifier, 42 rules from the historical snapshot, filesystem sandbox, dangerous rule stripping |
+| [07-Memory System](./docs/07-Memory-System.md) | Four instruction scopes, auto memory, @include directives, MEMORY.md management, session memory |
 | [08-Tools & Skills](./docs/08-Tools-and-Skills.md) | 40+ tool registry, execution pipeline, pre/post hooks, skill fork mechanism |
-| [09-MCP Integration](./docs/09-MCP-Integration.md) | Six transport protocols, OAuth, seven config scopes |
+| [09-MCP Integration](./docs/09-MCP-Integration.md) | Four transport types (three CLI transports), OAuth, three installation scopes |
 
 ### Forward-Looking
 
 | Document | Content |
 |----------|---------|
-| [10-Future Features](./docs/10-Future-Features.md) | 82 feature flags decoded, Kairos autonomous mode, Context Collapse, voice mode |
+| [10-Future Features](./docs/10-Future-Features.md) | 82 feature flags from the historical snapshot, Kairos autonomous mode, Context Collapse, shipped voice mode |
 | [11-AI Code Review](./docs/11-AI-Code-Review.md) | Individual/team/CICD three-layer review paradigm, Review Agent concept |
 | [12-Agent Security Design](./docs/12-Agent-Security-Design.md) | Three-layer defense system, L0-L4 security maturity model, practical guide |
 | [13-Source Code Findings](./docs/13-Source-Code-Findings.md) | AI engineering blind spots, production incidents, Claude ban mechanism analysis |
@@ -103,8 +103,26 @@ A source teardown goes stale. Rather than leave readers guessing, here is exactl
 |---|---|
 | Source snapshot | sourcemap reconstruction dated 2026-03-31 |
 | Version that build self-reported | `2.1.888` |
-| Chapter content last re-verified | 2026-04-24 (v1.0.0) |
+| Chapter content last re-verified | 2026-08-11 (Claude Code `2.1.227`, upstream commit `54cc51a`) |
 | Repository last maintained | 2026-08-11 (v1.1.0 — links and tooling; no chapter conclusions changed) |
+
+This review used the npm-published Claude Code `2.1.227` package and Anthropic's public repository at commit `54cc51a`. Claims about source paths, line counts, and feature-flag totals from the 2026-03-31 sourcemap remain historical snapshot data, not statements about the current private implementation.
+
+| Chapter | Review result |
+|---|---|
+| 01 Architecture Overview | Historical source snapshot retained; current differences are covered in 04, 05, 06, 07, 09, and 10 |
+| 02 Value Debate | Analytical content, no version correction needed |
+| 03 Agent Loop | Core loop analysis retained as snapshot content |
+| 04 Context Engineering | Current model context and memory wording updated |
+| 05 Compaction System | Current configurable auto-compaction window updated |
+| 06 Permission System | Current six permission modes added; 42-rule count marked as snapshot data |
+| 07 Memory System | Current auto-memory availability updated |
+| 08 Tools and Skills | Conservative 40+ lower bound retained, current tool changes noted |
+| 09 MCP Integration | Current public transport types and configuration scope updated |
+| 10 Future Features | Auto-memory, voice, and 1M context marked as shipped |
+| 11 AI Code Review | Analytical content, no version correction needed |
+| 12 Agent Security Design | Current permission-mode wording synced with chapter 06 |
+| 13 Source Code Findings | Feature flags, dependency count, and auto-memory prediction marked as snapshot or shipped |
 
 If an upstream change has invalidated something a chapter says, please open a [version drift issue](https://github.com/anneheartrecord/claude-code-docs/issues/new?template=version-drift.yml). It is the most welcome issue type here.
 

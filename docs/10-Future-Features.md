@@ -6,9 +6,9 @@
 
 In software development, a **Feature Flag** is a common release strategy. Developers write the code for a new feature but keep it deactivated, controlling whether it takes effect through a boolean switch. This lets teams safely merge incomplete features into the main branch and turn them on when the time is right.
 
-Claude Code's source contains **82 Feature Flags**, controlled via the `feature('FLAG_NAME')` function. In the publicly available external build, this function always returns false, meaning all flagged features are disabled. But the code itself remains intact and fully readable.
+The March source snapshot contained **82 Feature Flags**, controlled via the `feature('FLAG_NAME')` function. Its public-build behavior and the all-false classification describe that snapshot, not a current feature inventory. By 2.1.227, auto memory is enabled by default, 1M context is available for supported models, and voice interaction has shipped.
 
-This means we can read these disabled code paths to **glimpse Anthropic's technical roadmap**. These features may still be in testing, may already be in use internally, or may ultimately be abandoned. But they at minimum represent directions that Anthropic's engineering team has seriously considered.
+This means we can read these snapshot code paths to **glimpse directions Anthropic considered**. Some may still be in testing or may have been abandoned, while others have since shipped. The feature flag table below remains a March snapshot classification.
 
 ## 2️⃣ Kairos: From Q&A Tool to Autonomous Agent
 
@@ -60,7 +60,7 @@ Similar approaches already exist in the industry. Microsoft's AutoGen framework 
 
 **Related Flag:** VOICE_MODE
 
-Voice Mode adds voice input and output support to Claude Code. The Agent is no longer limited to terminal text interaction — it can communicate with users through voice.
+Voice interaction and dictation are available in current 2.1.x builds, so this is now a shipped capability rather than a future-only feature. The `VOICE_MODE` flag below is a snapshot artifact.
 
 This might seem like a nice-to-have feature, but combined with Kairos autonomous mode, its significance grows substantially. **When an Agent is working autonomously in the background, voice is a very natural notification and interaction method.** You're drinking coffee, and the Agent tells you via voice: "PR has been submitted, all tests passed, awaiting your review." You reply by voice: "Change the log level to debug and run it again." This is far more natural than opening a terminal and typing.
 
@@ -94,7 +94,7 @@ Workflow Scripts let users codify proven workflows: what to do in step one, step
 
 **FAST_MODE:** Fast mode, likely using a lower-latency but slightly less capable model for simple tasks, trading quality for speed.
 
-**CONTEXT_1M:** Million-token context support. This would dramatically improve the Agent's ability to handle large codebases. The current context limit is one of the biggest bottlenecks when an Agent works on complex projects.
+**CONTEXT_1M:** Million-token context support is available for supported models in current 2.1.x builds. Availability and limits still depend on the model and account.
 
 ## 9️⃣ Complete Feature Flag Category Table
 

@@ -38,15 +38,15 @@ The fix was three lines of code: stop retrying after 3 consecutive failures.
 
 **An automated process without a retry limit is a ticking time bomb.** This lesson holds true in any distributed system.
 
-## 5️⃣ 82 Feature Flags All Hardcoded to false
+## 5️⃣ 82 Feature Flags in the March Snapshot
 
 ```typescript
 const feature = (_name: string) => false;
 ```
 
-One line of code turns off all unreleased features. Bun's bundler performs dead code elimination, stripping all code wrapped in flags from the build output.
+The March snapshot used this one-line implementation to classify unreleased features. Bun's bundler performed dead code elimination around those flags, stripping flagged code from that build's output. It is not evidence that every current feature flag is false.
 
-**But the code is still there in the source.** You can see every feature Anthropic is developing: Kairos autonomous mode, Context Collapse, Voice Mode for voice interaction, Verification Agent for automated verification. The technical roadmap of a top-tier Agent company, written in plain text in the code.
+**But the code was still there in the source snapshot.** It exposed directions Anthropic had considered, including Kairos autonomous mode, Context Collapse, Voice Mode, and Verification Agent. Some directions have since shipped, including voice interaction, 1M context for supported models, and auto memory.
 
 ## 6️⃣ Compression Summaries Use an Elegant Prompt Technique
 
@@ -56,7 +56,7 @@ Let the model think clearly before summarizing, without wasting context space. T
 
 ## 7️⃣ 583 Dependencies
 
-A CLI tool with 583 npm dependencies. When AI encounters a problem while writing code, it `npm install`s first — if a third-party library can solve it, it will never hand-write the solution. A human would weigh whether a feature that only takes 20 lines of code really justifies pulling in a library with tens of thousands of lines. AI doesn't make this trade-off.
+A March source reconstruction contained 583 npm dependencies. The count belongs to that historical package and should not be treated as the current distribution's dependency count. When AI encounters a problem while writing code, it `npm install`s first. A human would weigh whether a feature that only takes 20 lines of code really justifies pulling in a library with tens of thousands of lines. AI doesn't make this trade-off.
 
 **Every additional dependency is another supply chain attack surface.**
 
@@ -107,15 +107,15 @@ After thoroughly analyzing this source code, and combining it with my own experi
 
 **Claude Code is evolving toward a platform, and its evolutionary path overlaps heavily with the design philosophy of Agent platforms like OpenClaw.**
 
-The most obvious signal: cross-session memory. The MEMORY.md mechanism in the source code has already implemented a basic version of cross-session memory persistence. The EXTRACT_MEMORIES and TEAMMEM feature flags indicate Anthropic is working on two things — automatic memory extraction and team memory sharing. This aligns perfectly with OpenClaw's design philosophy: an Agent shouldn't start as a blank slate every time it launches. It needs to remember who the user is, what they prefer, and where things left off last time. OpenClaw achieved instance-level state persistence through COS storage early on. Claude Code is now heading in the same direction, just via a different path — one uses the file system, the other uses object storage.
+The most obvious signal is cross-session memory. Claude Code now provides auto memory by default, storing machine-local project notes under the project's Claude directory. The EXTRACT_MEMORIES and TEAMMEM names belong to the source snapshot; they do not establish that team-shared memory is a current feature. This aligns with OpenClaw's design philosophy: an Agent should not start as a blank slate every time it launches.
 
 The second signal is native channel integration. On March 20, 2025, Claude gained the ability to connect to Telegram through MCP plugins. This means the Agent is no longer confined to a terminal waiting for users to come to it — it can proactively exist within the communication tools users already use daily. OpenClaw was designed around channels from day one — WeChat, WeCom, Slack, Discord. Where the Agent lives depends on where the user is. Claude Code is now beginning to understand this. It's foreseeable that Claude Code will natively support more channels in the future, rather than just bridging through MCP. WhatsApp, Line, Lark — these are all just a matter of time.
 
-The third signal is the continuous lowering of the usage barrier. Looking at Claude Code's product iteration trajectory: from manually configuring API keys to one-click login, from pure CLI to VS Code integration, from manually writing CLAUDE.md to automatic memory extraction. Every step lowers the bar. The ultimate goal is clear: **let people who don't understand technology get things done with an Agent.** OpenClaw's Skills marketplace is the ultimate expression of this philosophy — users don't need to understand prompt engineering; they just pick a ready-made Skill and use it. Claude Code's Skills system is already doing the same thing.
+The third signal is the continuous lowering of the usage barrier. Looking at Claude Code's product iteration trajectory: from manually configuring API keys to one-click login, from pure CLI to VS Code integration, and from manually writing all memory notes to shipped auto memory. Every step lowers the bar. The ultimate goal is clear: **let people who don't understand technology get things done with an Agent.** OpenClaw's Skills marketplace is the ultimate expression of this philosophy. Claude Code's Skills system is already doing the same thing.
 
 But lowering the barrier doesn't mean sacrificing the ceiling. This is the fourth prediction: **for advanced users, Agent platforms will provide increasingly more professional modes.**
 
-The 82 feature flags in Claude Code's source code are evidence. Default configuration is enough for ordinary users, but capable users can unlock entirely different experiences through flag combinations: custom compression strategies, permission mode adjustments, MCP toolchain configuration, Hooks for workflow automation. This layered design — simple to start, deep to master — is a common trait of all successful developer tools. Git is like this, Vim is like this, Kubernetes is like this too.
+The 82 feature flags in the source snapshot are evidence of directions the codebase had explored, not a supported mechanism for users to unlock hidden features. Current users can configure compression, permission modes, MCP toolchains, and Hooks through documented interfaces. This layered design is simple to start and deep to master.
 
 OpenClaw's Planner-Executor architecture and Claude Code's ReAct loop are essentially solving the same problem: how to keep an Agent controllable during complex tasks. OpenClaw uses DAGs for task orchestration; Claude Code uses AsyncGenerator for tool loops. Different implementations, but the design philosophy is the same — **give the Agent autonomy, but always preserve human intervention points.**
 

@@ -4,7 +4,7 @@
 
 ## Why Every AI Agent Hits a Compression Wall
 
-Every large language model has a hard limit: the **context window**. Think of it as the model's "working memory capacity," similar to how much information a human brain can hold simultaneously while solving a problem. The total amount of text a model can process in a single conversation is capped. Claude's context window is 200K tokens, GPT-4o's is 128K tokens. These numbers sound large, but in Agent scenarios they get consumed remarkably fast.
+Every large language model has a hard limit: the **context window**. Think of it as the model's "working memory capacity," similar to how much information a human brain can hold simultaneously while solving a problem. The total amount of text a model can process in a single conversation is capped. Claude Code sessions commonly use 200K, while supported models can use up to 1M tokens. These numbers sound large, but in Agent scenarios they get consumed remarkably fast.
 
 Why so fast? Because Agents are fundamentally different from regular chatbots. In a normal chat, a human and a model exchange messages of a few dozen to a few hundred tokens each. But an Agent needs to read files, execute commands, and search codebases. Each tool call can return thousands of tokens. A single `FileRead` on a 500-line source file easily eats up 2,000-3,000 tokens. A complex programming task might involve **dozens of tool calls**, each stuffing large amounts of content into the context. At this rate, a dozen rounds of interaction can fill up that 200K window.
 
@@ -113,18 +113,18 @@ Session Memory Compact preserves **structured key information**, while Full Comp
 
 ### Trigger Conditions
 
-Full Compact activates when token usage exceeds the **context window minus a 13,000-token buffer**, and Session Memory Compact hasn't freed enough space.
+In the March source snapshot, Full Compact activated when token usage exceeded the **context window minus a 13,000-token buffer**. Current 2.1.x builds let users set the auto-compact window with `/autocompact`, `--autocompact`, or `CLAUDE_CODE_AUTO_COMPACT_WINDOW` from 100K to 1M tokens. With no override, compaction follows the model's context limit and provider-specific exceptions. Session Memory Compact still runs before Full Compact when it can free enough space.
 
 Key constants:
 
 ```
-AUTOCOMPACT_BUFFER_TOKENS = 13,000       // trigger buffer
-WARNING_THRESHOLD_BUFFER_TOKENS = 20,000 // warning threshold
+AUTOCOMPACT_BUFFER_TOKENS = 13,000       // March snapshot only
+WARNING_THRESHOLD_BUFFER_TOKENS = 20,000 // March snapshot only
 MAX_OUTPUT_TOKENS_FOR_SUMMARY = 20,000   // max summary output
 MAX_CONSECUTIVE_AUTOCOMPACT_FAILURES = 3 // circuit breaker threshold
 ```
 
-The 13,000-token buffer ensures the model has enough **generation space**. If compaction only triggers when the context is completely full, the model wouldn't have room to generate a response. The 20,000-token warning threshold is an earlier alert, signaling "getting close to full."
+These constants describe the March 31 source snapshot, not a universal current threshold. The current client exposes a configurable auto-compact window and caps it at the selected model's context window.
 
 ### Independent Agent Execution
 

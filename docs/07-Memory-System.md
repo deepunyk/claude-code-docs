@@ -26,9 +26,9 @@ This records "what the Agent has done before." This category accumulates automat
 
 The separation of these two categories is a significant design decision. Instruction memory is **declarative**, describing "what things should be like." Conversation memory is **procedural**, recording "what happened." Mixing them together leads to information management chaos: today's debugging notes shouldn't live in the same place as permanent code style standards.
 
-## 2️⃣ CLAUDE.md Five-Layer Loading System
+## 2️⃣ CLAUDE.md Scopes and Auto Memory
 
-CLAUDE.md is the core carrier of Claude Code's instruction memory. Its loading system is divided into five tiers, from lowest to highest priority:
+CLAUDE.md is the core carrier of Claude Code's instruction memory. Current 2.1.x builds load four instruction scopes, from broadest to most specific:
 
 ```
 Priority from low to high:
@@ -49,14 +49,11 @@ Priority from low to high:
    → Personal project config, added to gitignore, not shared
    → Typical content: local environment-specific settings, personal dev preferences
 
-5. Auto Memory           feature flag: TEAMMEM
-   → Team auto-synced memory, not yet officially released
-   → Design goal: let team members' Agents automatically share valuable discoveries
 ```
 
-Higher-priority content overrides **conflicting** lower-priority content, while non-conflicting content from all levels is preserved. In practice, content from all tiers is concatenated together and injected into the system prompt, loaded in order from lowest to highest priority. When instructions from two tiers contradict each other, the higher-priority instruction appearing later wins, because LLMs have stronger attention weight on instructions positioned later in the context. Non-conflicting instructions from any tier all remain effective simultaneously. Within the same tier, multiple files under the rules directory are merged in alphabetical order.
+Higher-priority content follows **conflicting** lower-priority content, while non-conflicting content from all four scopes is preserved. Auto memory is separate: it is on by default, stores per-repository notes in `~/.claude/projects/<project>/memory/`, and loads the first 200 lines or 25 KB of `MEMORY.md` in every session. Use `/memory`, `autoMemoryEnabled`, or `CLAUDE_CODE_DISABLE_AUTO_MEMORY` to manage it.
 
-The inspiration for this five-layer design is clear: **it is isomorphic to configuration management hierarchies in software engineering**. Consider CSS cascading rules, Kubernetes ConfigMap override chains, or Git's configuration levels. They all follow the same pattern: more specific configuration overrides more general configuration, local overrides global. Claude Code applies this well-proven pattern to Agent instruction memory management.
+The inspiration for this scoped design is clear: **it is isomorphic to configuration management hierarchies in software engineering**. Consider CSS cascading rules, Kubernetes ConfigMap override chains, or Git's configuration levels. They all follow the same pattern: more specific configuration follows more general configuration. Claude Code applies this well-proven pattern to Agent instruction memory management.
 
 This hierarchical design solves a very common real-world need: **different projects within the same company require different Agent behaviors, yet share some company-wide universal standards**. Global admin level holds universal standards, project level holds project-specific standards, local level holds personal preferences, all without interference.
 
@@ -87,14 +84,13 @@ Introducing a file inclusion mechanism also introduces security risks. Claude Co
 
 - **Code block immunity**: The @ symbol is only parsed in leaf text nodes; @ inside markdown code blocks does not trigger file inclusion. This prevents @ in code examples from being misinterpreted
 - **Circular reference detection**: A Set data structure tracks already-processed file paths. If A includes B and B includes A, the detection mechanism stops on the second encounter with A, preventing infinite recursion
-- **File type filtering**: Supports 200+ text file extensions, automatically blocking binary files. This prevents the Agent from accidentally loading compiled artifacts or image files as instructions
-- **Total size limit**: All content brought in by @include has a total character cap of 40,000. This prevents a malicious or mistaken configuration from injecting massive text into the system prompt, which would both waste tokens and potentially override important instructions
+- **Nested import depth**: Current public documentation limits nested `@` imports to four hops. Code spans and fenced code blocks are skipped when imports are detected.
 
 ## 4️⃣ MEMORY.md: Long-Term Memory Written by the Agent Itself
 
 MEMORY.md has a fundamental difference from CLAUDE.md: **CLAUDE.md is written by humans for the Agent to read; MEMORY.md is written by the Agent for itself to read**.
 
-When the Agent discovers information worth remembering during its work, such as user preferences, special project conventions, or recurring problem patterns, it proactively writes this information to MEMORY.md. At the start of the next session, this information gets loaded into the system prompt, allowing the Agent to "remember" what it learned previously.
+Auto memory lets Claude save information worth remembering during its work, such as build commands, debugging insights, project conventions, and user preferences. It stores an index and topic files under the repository's memory directory, then loads the index at the start of the next session.
 
 ### Capacity Limits
 
@@ -116,7 +112,7 @@ Claude Code's source also contains several memory-related feature modules that r
 
 - **memoryAge.ts**: Tracks the age of each memory entry. Old entries may be outdated; tracking age lays the foundation for future "memory eviction" strategies
 - **memoryScan.ts**: Scans memory content with pattern matching to identify duplicate, conflicting, or outdated entries
-- **EXTRACT_MEMORIES feature flag**: Automatically extracts key memories from conversations, not yet officially released. Once enabled, MEMORY.md will evolve from "Agent proactively writes" to "system automatically extracts," dramatically reducing the mental overhead of memory management
+- **EXTRACT_MEMORIES and TEAMMEM feature flags**: These names belong to the March source snapshot. Automatic memory extraction is now a shipped user-facing feature, controlled by auto-memory settings rather than by those snapshot flags.
 - **MEMORY_SHAPE_TELEMETRY feature flag**: Memory shape telemetry that collects statistics on user memory usage to guide future optimizations
 
 ## 5️⃣ Session Memory: Session-Level Short-Term Memory
@@ -159,13 +155,13 @@ This bears similarity to the **priority inversion** problem in operating systems
 
 | Project | Instruction Memory | Conversation Memory | Hierarchy | Automation Level |
 |---------|-------------------|--------------------|-----------|-----------------|
-| **Claude Code** | CLAUDE.md five-layer system + @include | MEMORY.md + Session Memory | Five-layer override | Medium-high, Session Memory auto-persists |
+| **Claude Code** | Four CLAUDE.md scopes + @include | Auto memory + Session Memory | Four-scope override | Medium-high, auto memory persists project notes |
 | **Cursor** | .cursorrules single file | No persistence | Single layer | Low |
 | **GitHub Copilot** | .github/copilot-instructions.md | None | Single layer | Low |
 | **Aider** | .aider.conf.yml config | None | Single layer | Low |
 | **Devin** | Built-in knowledge base | Limited session memory | Opaque | Medium |
 
-Claude Code clearly leads the industry in memory system design. The five-layer loading system provides complete coverage from global to local. @include supports modular organization. The separation of MEMORY.md and Session Memory ensures long-term and short-term memory don't interfere with each other. Behind these design decisions lies a clear understanding: **an Agent's capability ceiling depends on how much correct context information it can access**. The memory system is the source of that context information, and its quality directly determines Agent performance.
+Claude Code clearly leads the industry in memory system design. The four instruction scopes provide coverage from managed policy to local project preferences. @include supports modular organization. Auto memory and Session Memory separate durable project notes from short-term compaction context. Behind these design decisions lies a clear understanding: **an Agent's capability ceiling depends on how much correct context information it can access**. The memory system is the source of that context information, and its quality directly determines Agent performance.
 
 ---
 

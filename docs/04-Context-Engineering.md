@@ -8,7 +8,7 @@ In 2025, Shopify CEO Tobi Lütke posted an opinion on social media: we should st
 
 To understand context engineering, you first need to understand a fundamental limitation of large language models: **the context window is finite.**
 
-The context window can be thought of as the model's **working memory**. When a human thinks about a complex problem, the amount of information the brain can actively hold in focus is limited. Large language models are the same. Claude's context window ranges from 200K to 1M tokens depending on the model version, with Opus 4.6 already supporting 1M tokens. That sounds large, but in a complex Agent task, this space gets consumed surprisingly fast.
+The context window can be thought of as the model's **working memory**. When a human thinks about a complex problem, the amount of information the brain can actively hold in focus is limited. Large language models are the same. Claude's context window ranges from 200K to 1M tokens depending on the model and plan. Opus 4.6 and later support 1M-token context when extended context is available. That sounds large, but in a complex Agent task, this space gets consumed surprisingly fast.
 
 Consider what Claude Code needs to fit into the context when handling a large code refactoring task: system instructions, the user's personalized configuration, project rules, the current Git repository status, the complete history of dozens of conversation turns, the results of every tool call, and definition documents for over 40 tools. All of this information competes for the same finite space.
 
@@ -41,7 +41,7 @@ Several engineering details here are worth noting. First, Git status output is *
 
 **The CLAUDE.md memory system** is the most complex module in Claude Code's context engineering. The implementation lives in claudemd.ts and spans **1,400 lines**.
 
-CLAUDE.md is a mechanism that lets users tell Claude about project rules and personal preferences. But Claude Code's design goes far beyond a simple config file. It establishes a **five-layer priority loading system**, ranked from low to high:
+CLAUDE.md is a mechanism that lets users tell Claude about project rules and personal preferences. Claude Code currently loads four instruction scopes from low to high priority: managed policy, user, project, and local.
 
 The first layer is **global admin level**, at the path `/etc/claude-code/CLAUDE.md`. This location is typically configured by enterprise IT administrators to enforce uniform rules across an entire organization. For example, "all code changes must include tests" or "direct operations on production databases are prohibited."
 
@@ -51,21 +51,21 @@ The third layer is **project level**, including `CLAUDE.md` in the project root,
 
 The fourth layer is **local level**, with the filename `CLAUDE.local.md`. This file is gitignored and dedicated to personal private configuration. For example, local API key paths or special development environment settings.
 
-The fifth layer is **auto-memory**, controlled by the TEAMMEM feature flag. This is an experimental feature where the system automatically extracts valuable information from conversations and persists it.
+Auto memory is a separate mechanism, not a fifth CLAUDE.md layer. In current 2.1.x builds it is enabled by default, stores per-repository notes under `~/.claude/projects/<project>/memory/`, and loads the first 200 lines or 25 KB of `MEMORY.md` at session start. It can be toggled from `/memory`, project settings, or `CLAUDE_CODE_DISABLE_AUTO_MEMORY`.
 
-The loading order of these five layers means higher-priority configurations override lower-priority ones. A project-level rule can override a user-level default, and a local-level configuration can override a project-level rule.
+The loading order of the four instruction scopes means more specific configurations are loaded later than broader ones. A project-level rule can follow a user-level default, and a local-level configuration can follow a project-level rule. Auto memory is loaded separately as learned context; it is not an instruction scope that overrides CLAUDE.md.
 
-CLAUDE.md also supports a powerful **@include directive system** that allows one CLAUDE.md file to reference the contents of other files. The syntax supports four path formats: `@path` for relative paths, `@./relative` for explicit relative paths, `@~/home` for user directory paths, and `@/absolute` for absolute paths. The system only parses @include directives in **leaf text nodes** and never triggers them inside code blocks. It includes **circular reference detection** using a Set data structure to track already-processed file paths, preventing infinite recursion from A referencing B which references A. The system supports over 200 file extensions and automatically blocks binary files.
+CLAUDE.md also supports a powerful **@include directive system** that allows one CLAUDE.md file to reference the contents of other files. The syntax supports four path formats: `@path` for relative paths, `@./relative` for explicit relative paths, `@~/home` for user directory paths, and `@/absolute` for absolute paths. The system only parses @include directives in **leaf text nodes** and never triggers them inside code blocks. It includes **circular reference detection** using a Set data structure to track already-processed file paths, preventing infinite recursion from A referencing B which references A. Current public documentation limits nested imports to four hops.
 
 The entire memory system has several **key constants** governing its boundaries:
 
-- `MAX_MEMORY_CHARACTER_COUNT = 40000`: Total character limit after merging all CLAUDE.md content
+- `MAX_MEMORY_CHARACTER_COUNT = 40000`: March source snapshot constant for the merged CLAUDE.md character limit
 - `MAX_ENTRYPOINT_LINES = 200`: Maximum lines for MEMORY.md files
 - `MAX_ENTRYPOINT_BYTES = 25000`: Maximum bytes for MEMORY.md files
 
-These limits ensure the memory system does not bloat excessively and consume too much context window space.
+The two MEMORY.md limits are current documented behavior. The merged CLAUDE.md constant is retained as a historical source snapshot detail; current public documentation does not establish it as a current limit.
 
-**Permission rules** are loaded from two locations: `~/.claude/settings.json` for user-level settings and `.claude-permissions.json` for project-level settings. They are merged and parsed into a **ToolPermissionContext** data structure containing allow, deny, and ask rules. These rules are injected into the system prompt so the model knows which operations can be executed directly, which require user confirmation, and which are explicitly prohibited.
+**Permission rules** are loaded from user, project, local, and managed settings. They are merged into allow, deny, and ask rules. These rules govern which operations can be executed directly, which require user confirmation, and which are explicitly prohibited.
 
 ## 3️⃣ Layered Priority: When Space Runs Out, Who Goes First
 
@@ -157,7 +157,7 @@ Different Agent systems invest vastly different amounts of effort in context man
 
 **Cursor** is reported to have invested heavily in context management, particularly in precise retrieval of code context. It uses **vector retrieval** technology to find code snippets most relevant to the current task. This is complementary to Claude Code's approach: one focuses on **retrieval precision**, the other on **full lifecycle management**.
 
-**Claude Code's** context engineering holds the position of **most systematic** in the industry. The five-layer priority memory loading, six-tier compaction priority, prefetch caching system, dynamic injection strategy, and fine-grained Prompt Cache management form a complete end-to-end solution. The level of investment is reflected in the 1,400 lines of CLAUDE.md loading code and in the engineering discipline of building a dedicated detection module for cache breaks.
+**Claude Code's** context engineering holds the position of **most systematic** in the industry. The four-scope instruction loading, six-tier compaction priority, prefetch caching system, dynamic injection strategy, and fine-grained Prompt Cache management form a complete end-to-end solution. The level of investment is reflected in the historical 1,400 lines of CLAUDE.md loading code and in the engineering discipline of building a dedicated detection module for cache breaks.
 
 ## 8️⃣ Summary
 

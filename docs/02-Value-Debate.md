@@ -2,6 +2,8 @@
 
 # 02 The Value Debate: What Is Leaked Source Code Really Worth?
 
+> Version scope: this chapter analyzes the March 31, 2026 sourcemap snapshot. Its concrete counts, flag states, permission modes, and compaction threshold are historical evidence, not current product behavior.
+
 ## 1️⃣ Background: An Accidental Open-Sourcing
 
 In March 2026, Anthropic's AI programming tool **Claude Code** was found to be fully recoverable through deobfuscation of its shipped JavaScript bundles. The result: **515,000 lines of production-grade TypeScript code** covering Agent loops, tool orchestration, permission management, context engineering, message compaction, memory systems, and virtually every other core module in the AI Agent domain.
@@ -28,7 +30,7 @@ Specifically, Camp One considered the following modules most valuable:
 
 **The six-stage loop design in query.ts** is the core engine of the entire system. Prefetch, context construction, streaming API calls, tool execution, compaction, and continuation decisions form six tightly interconnected stages. The boundary condition handling at each stage represents hard-won lessons from real user scenarios. For example, the auto-compaction trigger threshold is set at **context window minus 13K tokens**, and there is a rule that **thinking blocks must be persisted between tool_use and tool_result**. Discovering these details independently could take weeks or months.
 
-**The three-mode permission system** is another highlight. The default, auto, and plan modes work with a YOLO classifier, Bash pattern matching, and path sandboxing in a layered defense. Most open-source Agent frameworks either have no permission system at all or just a simple allowlist. Claude Code's permission system is **at least two orders of magnitude more sophisticated**.
+**The March snapshot's three-mode permission system** is another highlight. Its default, auto, and plan modes work with a YOLO classifier, Bash pattern matching, and path sandboxing in a layered defense. Most open-source Agent frameworks either have no permission system at all or just a simple allowlist. Claude Code's permission system is **at least two orders of magnitude more sophisticated**.
 
 **The three-tier message compaction mechanism** solves a core pain point for long-conversation Agents. Micro-compaction, Session Memory, and Full Compact work in a progressive hierarchy, combined with circuit breakers, recursion protection, and Prompt Cache awareness. How to compress historical information without losing critical context is an engineering problem that every long-context Agent must solve, yet the industry rarely discusses it openly.
 

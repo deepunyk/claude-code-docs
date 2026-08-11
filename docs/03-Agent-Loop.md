@@ -2,6 +2,8 @@
 
 # 03 The Agent Loop
 
+> Version scope: source paths, line counts, tool counts, and snapshot-specific loop details in this chapter describe the March 31, 2026 sourcemap. The current version coverage is tracked in the README.
+
 ## 1️⃣ What Is an Agent Loop, and Why Does It Matter So Much
 
 Before diving into Claude Code's Agent loop, we need to understand a fundamental concept: **large language models are inherently stateless.** You send in some text, it returns some text, and the interaction is over. It does not decide what to do next on its own. It does not proactively read files. It does not execute commands by itself.
@@ -105,7 +107,7 @@ tool_use blocks (tool call requests from model output)
   ↓
 Pre-Hook (logging, parameter format validation)
   ↓
-Permission check (based on default/auto/plan modes, determine if user confirmation is needed)
+Permission check (based on the active permission mode, determine if user confirmation is needed)
   ↓
 Tool lookup (match by name in the tool registry)
   ↓

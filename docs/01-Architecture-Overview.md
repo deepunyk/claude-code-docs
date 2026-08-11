@@ -2,6 +2,8 @@
 
 # 01 Architecture Overview: How Claude Code Actually Runs
 
+> Version scope: the source paths, line counts, permission modes, memory layers, and other exact figures in this chapter describe the March 31, 2026 sourcemap snapshot. They are historical implementation evidence, not a claim about the current private client.
+
 ## First, some background: how the source leaked
 
 In March 2026, someone noticed that the Claude Code client package published to npm shipped with sourcemap files. Sourcemaps exist for debugging — they record the mapping between bundled code and the original source. They should be excluded at publish time, but Anthropic's build pipeline missed that step.
@@ -71,15 +73,16 @@ The whole picture first, then layer by layer.
 ┌───────────▼──────────┐ ┌──────────▼───────────────────┐
 │  Permission system    │ │  Tool execution layer         │
 │  6,300 lines/25 files │ │  40+ tools                    │
-│  3 modes + 42 rules   │ │  Bash / File / Web / Agent    │
-│  ML classifier + jail │ │  Skill / MCP / Task           │
+│  March snapshot:      │ │  Bash / File / Web / Agent    │
+│  3 modes + 42 rules   │ │  Skill / MCP / Task           │
+│  ML classifier + jail │ │                              │
 └──────────────────────┘ └───────────────────────────────┘
             │                       │
             └───────────┬───────────┘
                         │
 ┌───────────────────────▼──────────────────────────────────┐
 │  Context and memory layer                                 │
-│  CLAUDE.md five-layer loading / MEMORY.md / Session Memory│
+│  March snapshot: five-layer CLAUDE.md / MEMORY.md       │
 │  Git status injection / Skill list / permission rules     │
 │  Three-tier compaction: micro / Session Memory / full     │
 └───────────────────────┬──────────────────────────────────┘
@@ -130,7 +133,7 @@ Before calling the API the system assembles a complete context. That context det
 **The system prompt is concatenated from:**
 
 1. built-in agent behavior rules telling the model it is Claude Code, that it can read and write files and execute commands, and how it should interact with the user
-2. the user's CLAUDE.md memory files, loaded across five priority layers from global to project to local
+2. the user's CLAUDE.md memory files, loaded across five priority layers in the March snapshot
 3. a snapshot of the current Git repository: branch, recent commits, which files changed
 4. permission rules: which tools may run automatically and which need confirmation
 5. the Skill list: the extension capabilities currently available
@@ -155,7 +158,7 @@ If the model decides to call a tool, it emits a `tool_use` block in the response
 
 Once `tool_use` arrives, the permission check runs first:
 
-- hardcoded rules: 42 dangerous commands rejected outright, without asking
+- March snapshot: 42 dangerous command patterns rejected outright, without asking
 - ML classifier: judges whether this command is safe
 - user rules: matched against the user's configured allow and deny lists
 - confirmation prompt: when none of the above match, ask the user
@@ -192,9 +195,9 @@ If you want to read the source yourself, this table will orient you:
 | `src/QueryEngine.ts` | 1,300 | Session state machine, 20+ config parameters | Understanding session management and config |
 | `src/main.tsx` | 5,000+ | CLI entry, everything crammed in | Understanding the startup path |
 | `src/context.ts` | 200+ | Git status injection, context assembly | Understanding context engineering |
-| `src/utils/claudemd.ts` | 1,400+ | CLAUDE.md five-layer loading, @include | Understanding the memory system |
+| `src/utils/claudemd.ts` | 1,400+ | March snapshot's five-layer loading, @include | Understanding the memory system |
 | `src/services/compact/` | 26 files | Three-tier message compaction | Understanding long-conversation management |
-| `src/utils/permissions/` | 6,300+ | Three-mode permission system | Understanding the security design |
+| `src/utils/permissions/` | 6,300+ | March snapshot's three-mode permission system | Understanding the security design |
 | `src/services/api/claude.ts` | 800+ | API client, retry, model fallback | Understanding the API layer |
 | `src/tools.ts` | 300+ | Tool registry, feature flag control | Finding out which tools exist |
 | `src/services/mcp/` | 12,000+ | MCP protocol integration | Understanding external tool integration |
@@ -207,9 +210,9 @@ If you want to read the source yourself, this table will orient you:
 |---|---|---|---|---|
 | Form | Terminal CLI | IDE plugin | Python library | Python framework |
 | Agent loop | In-house ReAct + AsyncGenerator | Not public | ReAct / Plan-and-Execute | GroupChat + Planner |
-| Permissions | 6,300 lines, 3 modes + ML classifier | IDE-level sandbox | Essentially none | Essentially none |
+| Permissions | 6,300 lines, March snapshot: 3 modes + ML classifier | IDE-level sandbox | Essentially none | Essentially none |
 | Context management | Three-tier compaction + prefetch cache + prompt cache optimization | Not public | Simple token truncation | None |
-| Memory | Five-layer CLAUDE.md + MEMORY.md + Session Memory | Project-level index | Manual configuration | ConversableAgent memory |
+| Memory | March snapshot: five-layer CLAUDE.md + MEMORY.md + Session Memory | Project-level index | Manual configuration | ConversableAgent memory |
 | Tools | 40+ built in, plus Skill and MCP | Built in plus plugins | Register your own | Register your own |
 | Codebase size | 515K lines | Not public | ~50K lines | ~30K lines |
 

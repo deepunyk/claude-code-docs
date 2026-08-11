@@ -8,6 +8,10 @@ All notable changes to this documentation set are recorded here. The format foll
 
 ## [Unreleased]
 
+### Changed
+
+- Re-verified all 13 chapters against Claude Code 2.1.227 and upstream commit `54cc51a`; updated current auto memory, compaction, permission modes, MCP configuration, shipped 1M context, and voice interaction, while labeling March source snapshot counts as historical.
+
 ## [1.1.0] — 2026-08-11
 
 ### Fixed

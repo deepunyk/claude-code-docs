@@ -8,7 +8,7 @@ Behind this design lies a broader industry trend: **AI Agents are evolving from 
 
 ## 1️⃣ Tool Registration: A Panorama of 40+ Built-in Tools
 
-Claude Code registers over 40 built-in tools, placing it in the top tier of the industry. For comparison, GitHub Copilot Agent has roughly 10 tools, Cursor has around 15, and the open-source Aider has only two broad categories: file editing and command execution.
+The 40+ figure is a conservative lower bound from the March source snapshot, not a current registry total. Current 2.1.x builds also expose tools for scheduled tasks, LSP, PowerShell, background monitoring, worktrees, workflows, and cross-session messaging. Exact availability varies by model, plan, and host.
 
 **What does a high tool count mean?** It means the Agent can make more granular operational choices. For example, many Agents have only a single generic "execute command" tool, requiring file searches via `find` and content searches via `grep`. Claude Code breaks these into dedicated **GlobTool** and **GrepTool**, each with carefully designed parameters and return formats. This makes it easier for the model to pick the right tool, reducing errors and improving speed.
 
@@ -59,10 +59,9 @@ API returns tool_use blocks
 └────────┬─────────┘
          ↓
 ┌──────────────────┐
-│  Permission Check │  Three permission modes:
-│                   │    default → judge by built-in rules
-│                   │    auto → auto-approve trusted tools
-│                   │    plan → only allow read-only operations
+│  Permission Check │  Six permission modes:
+│                   │    manual (public docs: default), acceptEdits, plan
+│                   │    auto, dontAsk, bypassPermissions
 │                   │
 │                   │  Checking flow:
 │                   │    1. Hardcoded danger patterns → reject
@@ -141,7 +140,7 @@ Use this Skill when the user asks for ...
 
 ### Skill Execution: Sub-Agent Isolation
 
-When a Skill is invoked, Claude Code doesn't execute it directly in the main Agent loop. Instead, it **forks an independent sub-Agent**. This design mirrors the process isolation philosophy in operating systems.
+When a Skill is invoked, Claude Code runs it through the Skill tool. A Skill can execute in the main conversation or request an isolated background sub-Agent with `context: fork`; the March source snapshot's always-fork description is historical.
 
 ```
 User types /my-skill or Agent selects autonomously

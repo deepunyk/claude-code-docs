@@ -10,29 +10,32 @@ This is exactly the problem that the permission system solves. It needs to balan
 
 Claude Code's permission system is the **single largest module** in the entire codebase, with over 6,300 lines of code spread across 25 files. This level of investment alone speaks to how seriously Anthropic takes Agent security. By comparison, many open-source Agent frameworks have permission mechanisms that amount to a simple whitelist/blacklist, or no permission controls at all.
 
-## 1️⃣ Three Permission Modes
+## 1️⃣ Six Permission Modes in 2.1.x
 
-Claude Code offers three permission modes to accommodate different usage scenarios and risk appetites:
+Claude Code's current CLI accepts six permission mode values. `manual` is the CLI value for the user-facing **Manual** mode; public documentation labels that mode `default`.
 
 | Mode | How It Works | Best For |
 |------|-------------|----------|
-| **default** | Prompts user confirmation for every tool call | Maximum safety, ideal when working with sensitive code or production environments |
-| **auto** | ML classifier pre-assesses risk; only high-risk actions prompt the user | Day-to-day development, requires Opus 4.6 or higher |
-| **plan** | Model plans actions first with confidence scores; only low-confidence actions prompt | Complex multi-step tasks |
+| **manual (public docs: default)** | Manual review for actions that require approval; reads and built-in read-only commands can run without prompting | Sensitive work |
+| **acceptEdits** | Automatically accepts file edits and common filesystem commands | Iterating on code |
+| **plan** | Reads and proposes a plan without making changes | Planning before changes |
+| **auto** | Uses background safety checks to reduce prompts | Long tasks |
+| **dontAsk** | Runs only pre-approved tools and denies anything else | Locked-down scripts and CI |
+| **bypassPermissions** | Skips ordinary permission checks; use only in isolated containers or VMs | Sandboxed automation |
 
-### Default Mode: Full Human Confirmation
+### Manual Mode: Human Review
 
-This is the most conservative mode. Every time the Agent wants to execute a tool call, the flow is:
+This is the most conservative interactive mode for operations that require approval. The flow is:
 
 1. Display the tool name, parameters, and affected file paths to the user
 2. User chooses: **Allow** to proceed / **Deny** to reject / **Allow-All-For-This-Tool** to permit all future calls of this tool
 3. After choosing Allow-All, that tool won't prompt again for the rest of the session
 
-The strength of Default mode is maximum safety since all operations go through human review. The weakness is low efficiency. A complex task might involve dozens of tool calls, and confirming each one severely disrupts workflow. This is why Claude Code provides two additional modes.
+The strength of Manual mode is maximum oversight. The weakness is low efficiency. A complex task might involve dozens of approval prompts, so Claude Code provides five other modes for different tradeoffs.
 
 ### Auto Mode: ML Classifier-Assisted Judgment
 
-Auto mode introduces an **ML classifier** to automate safety judgments, dramatically reducing the number of prompts requiring human confirmation:
+Auto mode introduces background safety checks, including an **ML classifier** for eligible commands, to reduce the number of prompts requiring human confirmation:
 
 ```
 Tool call request
@@ -47,27 +50,26 @@ Low confidence or medium risk → Prompt user for confirmation
 
 The **YOLO classifier** has an interesting name. YOLO in internet culture stands for "You Only Live Once," implying "just go for it." In Claude Code's context, it refers to a classifier that makes a side-query call to the Claude model to evaluate command safety. Its implementation lives in `yoloClassifier.ts`, and it works by sending the bash command about to be executed, the command pattern, and current environment information to Claude, which then judges whether the command is safe and returns a match result with a confidence score.
 
-Auto mode requires Opus 4.6 or higher because the classifier's accuracy directly depends on the model's judgment capability. Running the classifier with a weaker model would lead to higher error rates: either letting dangerous commands through, or generating frequent false positives that interrupt users.
+Auto mode availability depends on the account and model. The current CLI exposes it when its requirements are met; it is not a universal three-mode feature of the March source snapshot.
 
 ### Plan Mode: Planning Before Execution
 
-Plan mode's approach is to have the model plan before executing:
+Plan mode's approach is to explore and plan before implementation:
 
-1. The model outputs an execution plan listing every step it intends to take
-2. Each step carries a **confidence score** indicating how certain the model is about that operation's safety
-3. High-confidence steps execute automatically
-4. Low-confidence steps pause for user confirmation
+1. The model reads the relevant project context
+2. It proposes an implementation plan
+3. File changes wait for approval before execution
 
 This mode is especially well-suited for complex multi-step tasks. Users can see the complete plan first and intervene on questionable steps, without needing to make decisions at every single step. It works with the `/plan` command, allowing users to proactively trigger planning mode.
 
-## 2️⃣ 42 Dangerous Patterns: The Default Safety Barrier
+## 2️⃣ 42 Dangerous Patterns in the March Source Snapshot
 
-The code hardcodes **42 auto-reject bash patterns**. Under default permission configuration, these patterns are automatically intercepted.
+The leaked March 31 source snapshot listed **42 bash patterns**. This exact count and list are historical snapshot data, not a verified description of current 2.1.227 behavior. Current public documentation describes a tiered permission system with built-in read-only commands and configurable deny, ask, and allow rules.
 
 However, a common misconception needs to be clarified: **these rules are not absolutely unbypassable.** If a user explicitly configures an allow rule in `settings.json`, such as `Bash(python*)`, then python commands will be permitted. If `bypassPermissions` mode is used, all restrictions are skipped entirely.
 
-The 42 patterns actually take effect in these scenarios:
-- In **default mode**, when no allow rule matches, these commands trigger a confirmation prompt
+In the March snapshot, the 42 patterns took effect in these scenarios:
+- In **manual mode**, when no allow rule matched, these commands triggered a confirmation prompt
 - In **auto mode**, the ML classifier will not auto-approve these patterns; they must go through user confirmation
 - When **entering auto mode**, Dangerous Rule Stripping automatically removes allow rules that involve these patterns, preventing the classifier from auto-approving based on old rules
 
@@ -125,20 +127,21 @@ Users can customize permission rules in `~/.claude/settings.json` for more granu
 
 Rules support **wildcard matching**. `Bash(git log *)` matches all commands starting with `git log`. The processing order is:
 
-1. Check deny rules; match triggers auto-reject
-2. Check allow rules; match triggers auto-allow
-3. No match on either falls through to the current permission mode's default flow
+1. Check deny rules; a match blocks the tool
+2. Check ask rules; a match requires confirmation
+3. Check allow rules; a match permits the tool
+4. No match falls through to the current permission mode's default flow
 
 This design lets users customize based on their work context. For instance, a frontend developer might allow `npm run build` and `npm run test` because these commands are safe in their project. But the same commands might behave completely differently in another project, making this configuration inherently project-specific.
 
-## 4️⃣ Permission Mode State Machine
+## 4️⃣ Permission Mode Transitions
 
-Switching between the three modes follows strict state machine rules:
+The March source snapshot described these mode transitions:
 
 ```
-default ──→ bypass, when user explicitly enables dangerouslySkipPermissions
-bypass  ──→ default, when user disables or after N operations, auto-reverts
-default ──→ auto, when classifier is enabled and user gives explicit consent
+manual ──→ bypassPermissions, when the user explicitly enables bypass
+manual ──→ auto, when classifier access is enabled and the user consents
+any mode ──→ plan, when the user starts a planning session
 ```
 
 There's a critical safety mechanism here: **Dangerous Rule Stripping**.
@@ -174,7 +177,7 @@ This kind of behavioral learning has precedents in traditional security systems.
 
 | Project | Permission Mechanism | Security Depth | Adaptability |
 |---------|---------------------|---------------|-------------|
-| **Claude Code** | 3 modes + 42 hardcoded rules + ML classifier + file sandbox + behavioral learning | Multi-layered defense in depth | High: denial tracking + rule stripping |
+| **Claude Code** | 6 modes + March snapshot's 42 rules + ML classifier + file sandbox | Multi-layered defense in depth | Current behavior varies by mode and model |
 | **Cursor** | User confirmation prompts | Single layer | None |
 | **Aider** | Whitelisted commands | Single layer | None |
 | **OpenAI Codex CLI** | Sandbox mode + confirmation prompts | Two layers | None |
